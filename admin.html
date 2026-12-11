@@ -1,1 +1,494 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت | چوب‌سرا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #3e2723;
+      --wood: #6d4c41;
+      --cream: #faf6f0;
+      --gold: #c8a96a;
+      --danger: #c62828;
+      --success: #2e7d32;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: var(--cream);
+      color: var(--wood-dark);
+    }
+    #loginScreen {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--wood-dark), var(--wood));
+      z-index: 1000;
+    }
+    .login-box {
+      background: #fff;
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.3);
+      width: 90%; max-width: 380px;
+      text-align: center;
+    }
+    .login-box h2 { margin-bottom: 1.5rem; color: var(--wood-dark); }
+    .login-box input {
+      width: 100%;
+      padding: .9rem 1rem;
+      border: 2px solid #e0d6cf;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    .login-box input:focus { outline: none; border-color: var(--gold); }
+    .login-box button {
+      width: 100%;
+      padding: .9rem;
+      background: var(--wood-dark);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .3s;
+    }
+    .login-box button:hover { background: var(--wood); }
+    .login-err { color: var(--danger); font-size: .9rem; margin-top: .8rem; }
 
+    #adminPanel { display: none; padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--wood-dark);
+      color: var(--cream);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .admin-header h1 { font-size: 1.3rem; color: var(--gold); }
+    .admin-header a { color: var(--cream); text-decoration: none; font-size: .9rem; }
+
+    .status-box {
+      padding: .8rem 1rem;
+      border-radius: 10px;
+      font-size: .9rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    .status-box.show { display: block; }
+    .status-box.ok { background: #e8f5e9; color: var(--success); border: 1px solid #a5d6a7; }
+    .status-box.err { background: #ffebee; color: var(--danger); border: 1px solid #ef9a9a; }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 850px) { .panel-grid { grid-template-columns: 1fr; } }
+
+    .box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(62,39,35,.08);
+    }
+    .box h3 {
+      color: var(--wood);
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--cream);
+      padding-bottom: .5rem;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: .88rem;
+      font-weight: 700;
+      margin-bottom: .35rem;
+      color: var(--wood-dark);
+    }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: .7rem .9rem;
+      border: 2px solid #e0d6cf;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: .95rem;
+      background: var(--cream);
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--gold); background: #fff;
+    }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+
+    .btn {
+      padding: .75rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-primary { background: var(--wood-dark); color: #fff; }
+    .btn-ghost { background: var(--cream); color: var(--wood-dark); border: 2px solid #e0d6cf; }
+    .btn-danger { background: var(--danger); color: #fff; padding: .4rem .7rem; font-size: .8rem; }
+    .btn-edit { background: var(--gold); color: var(--wood-dark); padding: .4rem .7rem; font-size: .8rem; }
+
+    .prod-list { display: flex; flex-direction: column; gap: .7rem; }
+    .prod-item {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .7rem;
+      border: 1px solid #eee;
+      border-radius: 10px;
+      background: var(--cream);
+    }
+    .prod-item img {
+      width: 55px; height: 55px;
+      object-fit: cover; border-radius: 8px; flex-shrink: 0;
+      background: #ddd;
+    }
+    .prod-item .info { flex: 1; min-width: 0; }
+    .prod-item .info h4 {
+      font-size: .95rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .prod-item .info small { color: #7a6a63; font-size: .8rem; }
+    .prod-item .actions { display: flex; gap: .35rem; flex-shrink: 0; }
+
+    .hint {
+      background: #fff8e1;
+      border-right: 4px solid var(--gold);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      font-size: .85rem;
+      color: #7a6a63;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2>🪵 ورود به پنل مدیریت</h2>
+      <input type="password" id="passInput" placeholder="رمز عبور" autocomplete="off">
+      <button onclick="login()">ورود</button>
+      <div class="login-err" id="loginErr"></div>
+    </div>
+  </div>
+
+  <div id="adminPanel">
+    <div class="admin-header">
+      <h1>🪵 پنل مدیریت چوب‌سرا</h1>
+      <a href="index.html" target="_blank">مشاهده سایت ←</a>
+    </div>
+
+    <div class="status-box" id="statusBox"></div>
+
+    <div class="hint">
+      💡 <b>راهنما:</b> برای ذخیره دائمی، توکن GitHub و نام کاربری/ریپو را تنظیم کنید.
+    </div>
+
+    <div class="panel-grid">
+      <div class="box">
+        <h3 id="formTitle">➕ افزودن محصول جدید</h3>
+
+        <div class="form-group">
+          <label>نام محصول *</label>
+          <input type="text" id="fName" placeholder="مثلاً: تخته سرویس چوب گردو">
+        </div>
+        <div class="form-group">
+          <label>قیمت (تومان) *</label>
+          <input type="number" id="fPrice" placeholder="450000">
+        </div>
+        <div class="form-group">
+          <label>تعداد موجودی *</label>
+          <input type="number" id="fStock" placeholder="10">
+        </div>
+        <div class="form-group">
+          <label>آدرس تصویر (URL)</label>
+          <input type="text" id="fImage" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label>توضیحات</label>
+          <textarea id="fDesc" placeholder="توضیحات کوتاه محصول..."></textarea>
+        </div>
+
+        <input type="hidden" id="fEditId">
+
+        <div style="display:flex; gap:.5rem;">
+          <button class="btn btn-primary" onclick="saveProduct()">💾 ذخیره محصول</button>
+          <button class="btn btn-ghost" onclick="resetForm()" id="cancelEditBtn" style="display:none;">لغو ویرایش</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>📦 لیست محصولات (<span id="countBadge">0</span>)</h3>
+        <div class="prod-list" id="prodList">
+          <div style="text-align:center; color:#a1887f; padding:1rem;">در حال بارگذاری...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:1.5rem;">
+      <h3>⚙️ تنظیمات ذخیره‌سازی GitHub</h3>
+      <div class="hint" style="margin-bottom:1rem;">
+        این اطلاعات فقط در مرورگر شما (localStorage) ذخیره می‌شود.
+      </div>
+      <div class="form-group">
+        <label>GitHub Token (با دسترسی repo)</label>
+        <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label>نام کاربری GitHub</label>
+        <input type="text" id="ghUser" placeholder="username">
+      </div>
+      <div class="form-group">
+        <label>نام ریپو</label>
+        <input type="text" id="ghRepo" placeholder="wood-shop">
+      </div>
+      <div class="form-group">
+        <label>مسیر فایل داده</label>
+        <input type="text" id="ghPath" value="data/products.json">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 ذخیره تنظیمات</button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = 'wood123';
+    const LS_KEY = 'woodshop_products';
+    let products = [];
+
+    function login() {
+      const pass = document.getElementById('passInput').value;
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        loadSettings();
+        loadProducts();
+      } else {
+        document.getElementById('loginErr').textContent = 'رمز اشتباه است!';
+      }
+    }
+    document.getElementById('passInput').addEventListener('keypress', e => {
+      if (e.key === 'Enter') login();
+    });
+
+    function saveSettings() {
+      const cfg = {
+        token: document.getElementById('ghToken').value.trim(),
+        user: document.getElementById('ghUser').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        path: document.getElementById('ghPath').value.trim() || 'data/products.json'
+      };
+      localStorage.setItem('woodshop_gh', JSON.stringify(cfg));
+      showStatus('✅ تنظیمات GitHub ذخیره شد.', 'ok');
+    }
+    function loadSettings() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('woodshop_gh') || '{}');
+        if (cfg.token) document.getElementById('ghToken').value = cfg.token;
+        if (cfg.user) document.getElementById('ghUser').value = cfg.user;
+        if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
+        if (cfg.path) document.getElementById('ghPath').value = cfg.path;
+      } catch(e) {}
+    }
+    function getGHConfig() {
+      try { return JSON.parse(localStorage.getItem('woodshop_gh') || '{}'); }
+      catch(e) { return {}; }
+    }
+
+    async function loadProducts() {
+      const cfg = getGHConfig();
+      if (cfg.token && cfg.user && cfg.repo) {
+        try {
+          const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${cfg.path}`;
+          const res = await fetch(url, {
+            headers: { 'Authorization': 'token ' + cfg.token }
+          });
+          if (res.ok) {
+            const file = await res.json();
+            const content = JSON.parse(decodeURIComponent(escape(atob(file.content))));
+            products = content.products || [];
+            localStorage.setItem(LS_KEY, JSON.stringify(products));
+          } else {
+            products = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+          }
+        } catch(e) {
+          products = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+        }
+      } else {
+        const local = localStorage.getItem(LS_KEY);
+        if (local) {
+          products = JSON.parse(local);
+        } else {
+          try {
+            const res = await fetch('data/products.json?t=' + Date.now());
+            const data = await res.json();
+            products = data.products || [];
+            localStorage.setItem(LS_KEY, JSON.stringify(products));
+          } catch(e) { products = []; }
+        }
+      }
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const listEl = document.getElementById('prodList');
+      document.getElementById('countBadge').textContent = products.length;
+
+      if (!products.length) {
+        listEl.innerHTML = '<div style="text-align:center; color:#a1887f; padding:1rem;">محصولی ثبت نشده.</div>';
+        return;
+      }
+
+      listEl.innerHTML = products.map(p => `
+        <div class="prod-item">
+          <img src="${p.image || ''}" alt="${p.name}"
+               onerror="this.src='https://via.placeholder.com/60?text=?'">
+          <div class="info">
+            <h4>${p.name}</h4>
+            <small>${Number(p.price).toLocaleString('fa-IR')} تومان · موجودی: ${p.stock}</small>
+          </div>
+          <div class="actions">
+            <button class="btn btn-edit" onclick="editProduct(${p.id})">✏️</button>
+            <button class="btn btn-danger" onclick="deleteProduct(${p.id})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveProduct() {
+      const name = document.getElementById('fName').value.trim();
+      const price = parseInt(document.getElementById('fPrice').value);
+      const stock = parseInt(document.getElementById('fStock').value);
+      const image = document.getElementById('fImage').value.trim();
+      const desc = document.getElementById('fDesc').value.trim();
+      const editId = document.getElementById('fEditId').value;
+
+      if (!name || isNaN(price) || isNaN(stock)) {
+        showStatus('⚠️ نام، قیمت و موجودی الزامی هستند.', 'err');
+        return;
+      }
+
+      if (editId) {
+        const idx = products.findIndex(p => p.id == editId);
+        if (idx > -1) {
+          products[idx] = { ...products[idx], name, price, stock, image, description: desc };
+        }
+        showStatus('✏️ محصول ویرایش شد.', 'ok');
+      } else {
+        const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id: newId, name, price, stock, image, description: desc });
+        showStatus('✅ محصول جدید اضافه شد.', 'ok');
+      }
+
+      localStorage.setItem(LS_KEY, JSON.stringify(products));
+      await pushToGitHub();
+      renderProducts();
+      resetForm();
+    }
+
+    function editProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('fName').value = p.name;
+      document.getElementById('fPrice').value = p.price;
+      document.getElementById('fStock').value = p.stock;
+      document.getElementById('fImage').value = p.image || '';
+      document.getElementById('fDesc').value = p.description || '';
+      document.getElementById('fEditId').value = p.id;
+      document.getElementById('formTitle').textContent = '✏️ ویرایش محصول';
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('fName').value = '';
+      document.getElementById('fPrice').value = '';
+      document.getElementById('fStock').value = '';
+      document.getElementById('fImage').value = '';
+      document.getElementById('fDesc').value = '';
+      document.getElementById('fEditId').value = '';
+      document.getElementById('formTitle').textContent = '➕ افزودن محصول جدید';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('محصول حذف شود؟')) return;
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem(LS_KEY, JSON.stringify(products));
+      await pushToGitHub();
+      renderProducts();
+      showStatus('🗑️ محصول حذف شد.', 'ok');
+    }
+
+    async function pushToGitHub() {
+      const cfg = getGHConfig();
+      if (!cfg.token || !cfg.user || !cfg.repo) {
+        showStatus('💡 تغییرات فقط به‌صورت محلی ذخیره شد. برای ذخیره دائمی، تنظیمات GitHub را پر کنید.', 'err');
+        return;
+      }
+      const path = cfg.path || 'data/products.json';
+      const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${path}`;
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify({ products }, null, 2))));
+
+      try {
+        let sha = null;
+        const getRes = await fetch(apiUrl, {
+          headers: { 'Authorization': 'token ' + cfg.token }
+        });
+        if (getRes.ok) {
+          const d = await getRes.json();
+          sha = d.sha;
+        }
+        const body = {
+          message: 'update products from admin panel',
+          content,
+          ...(sha ? { sha } : {})
+        };
+        const res = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': 'token ' + cfg.token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        if (res.ok) {
+          showStatus('☁️ محصولات با موفقیت در GitHub ذخیره شد.', 'ok');
+        } else {
+          const err = await res.json();
+          showStatus('❌ خطا در ذخیره GitHub: ' + (err.message || 'ناشناخته'), 'err');
+        }
+      } catch(e) {
+        showStatus('❌ خطای شبکه: ' + e.message, 'err');
+      }
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('statusBox');
+      el.textContent = msg;
+      el.className = 'status-box show ' + (type === 'ok' ? 'ok' : 'err');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 5000);
+    }
+  </script>
+</body>
+</html>
